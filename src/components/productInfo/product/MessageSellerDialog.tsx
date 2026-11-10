@@ -43,10 +43,13 @@ export function MessageSellerDialog({
     const pathname = usePathname();
 
     useEffect(() => {
-        getSellerInfoAction(user!.id).then((seller) => {
-            setEmail(user?.email)
-            setPhone(seller?.phoneNumber)
-        })
+        if (user) {
+            getSellerInfoAction(user!.id).then((seller) => {
+                setEmail(user?.email)
+                setPhone(seller?.phoneNumber)
+            })
+        }
+
     }, [])
 
     const [errors, setErrors] = useState<{
@@ -55,7 +58,7 @@ export function MessageSellerDialog({
         phone?: string;
         contact?: string; // General contact error
     }>({});
-    console.log(product, user, 'ssssssssssssssssssssssslddldlcc');
+    //console.log(product, user, 'ssssssssssssssssssssssslddldlcc');
 
     const validateForm = () => {
         const newErrors: typeof errors = {};
@@ -248,7 +251,7 @@ export function MessageSellerDialog({
                             onClick={() => {
                                 // Assuming product object or getSellerInfoAction provides seller phone
                                 // We use a fallback if not directly available on product
-                                const sellerPhone = (product as any).sellerPhone; 
+                                const sellerPhone = (product as any).sellerPhone;
                                 if (sellerPhone) {
                                     window.location.href = `tel:${sellerPhone}`;
                                 } else {
