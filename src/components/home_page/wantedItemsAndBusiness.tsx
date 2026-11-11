@@ -17,6 +17,7 @@ import { Button } from "../ui/button";
 import { AnimatePresence, motion } from "framer-motion";
 import { ButtonNeedSignIn } from "../header/productSearchBar";
 import { WantedItem } from "./serverComponents/wantedItem";
+import { ButtonSellAnItem } from "../header/ButtonSellItem";
 /* const wantedItems = [
   {
     title: "Used Dry Cleaning Machine",
@@ -140,21 +141,24 @@ export default function WantedItemAndBusiness({ wantedItems, businessesForSale }
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Button
+            {/* <Button
               onClick={() => handleClickBigButton('myWantedItems')}
               variant="outline"
               disabled={buttonLoading}
               className="h-10 rounded-full border-blue-200 text-blue-700 font-bold text-xs hover:bg-blue-50 shadow-sm"
             >
               <Search className="w-3.5 h-3.5 mr-2" /> POST WANTED ITEM
-            </Button>
-            <Button
+            </Button> */}
+            <ButtonSellAnItem isEmail={true} text="POST WANTED ITEM" Icon={Search} variant="outline" buttonClassName="w-full md:w-fit font-bold bg-none text-black " />
+
+            <ButtonSellAnItem isEmail={true} text="SELL A BUSINESS" Icon={Building2} buttonClassName="w-full md:w-fit font-bold bg-black" />
+            {/* <Button
               onClick={() => handleClickBigButton('myBusinessesForSale')}
               disabled={buttonLoading}
               className="h-10 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm"
             >
               <Building2 className="w-3.5 h-3.5 mr-2" /> SELL A BUSINESS
-            </Button>
+            </Button> */}
           </div>
         </div>
 
@@ -213,14 +217,17 @@ export default function WantedItemAndBusiness({ wantedItems, businessesForSale }
                   <article className="rounded-xl border bg-buyer-soft p-5 flex flex-col items-center justify-center text-center">
                     <Store className="h-10 w-10 text-primary mb-3" />
                     <p className="text-sm font-semibold">List your business or equipment and connect with serious buyers.</p>
-                    <Button
+
+
+                    {/* <Button
                       onClick={() => handleClickBigButton('myBusinessesForSale')}
                       disabled={buttonLoading}
                       variant={'link'}
                       className="h-10 rounded-full  cursor-pointer "
                     >
                       <Building2 className="w-3.5 h-3.5 mr-2" /> Sell Your Business →
-                    </Button>
+                    </Button> */}
+                    <ButtonSellAnItem isEmail={true} Icon={Building2} text="Sell Your Business →" buttonClassName="w-full md:w-fit font-bold" />
 
                     <p className="mt-2 text-xs text-muted-foreground">
                       List your laundry business for sale or connect with serious buyers.

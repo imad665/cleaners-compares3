@@ -15,7 +15,9 @@ export function ButtonSellAnItem({
     body,
     path,
     variant,
-    isEmail = false
+    isEmail = false,
+    text = "SELL",
+    Icon = Plus
 }: {
     className?: string,
     buttonClassName?: string
@@ -23,6 +25,8 @@ export function ButtonSellAnItem({
     path?: string;
     variant?: "link" | "default" | "destructive" | "outline" | "secondary" | "ghost";
     isEmail?: boolean;
+    text?: string;
+    Icon?: any
 }) {
     const [buttonLoading, setButtonLoading] = useState(false);
     const { user } = useHomeContext();
@@ -94,10 +98,10 @@ export function ButtonSellAnItem({
                         ) : !body ? (
                             <>
                                 <div className="p-0.5 rounded transition-transform duration-300 group-hover:rotate-90">
-                                    <Plus className="w-4 h-4 stroke-[3]" />
+                                    <Icon className="w-4 h-4 stroke-[3]" />
                                 </div>
-                                <span className="uppercase tracking-widest text-sm font-extrabold px-1 drop-shadow-sm">
-                                    SELL
+                                <span className=" tracking-widest text-sm font-extrabold px-1 drop-shadow-sm">
+                                    {text}
                                 </span>
                             </>
                         ) : (
