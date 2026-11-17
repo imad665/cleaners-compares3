@@ -9,6 +9,7 @@ import { authOptions } from "@/lib/auth";
 
 import { ReturnToAdminButton } from "@/components/ReturnToAdminButton";
 import MotivationToast from "@/components/home_page/clientComponents/MotivationToast";
+import deleteUserTested from "@/lib/update-db";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -244,13 +245,11 @@ export default async function RootLayout({
   //await deleteUserByEmail("maz@exclusivecleaners.co.uk")
   //await deleteUserByEmail("maz@exclusivecleaners.co.uk")
 
-  /* await deleteUserTested(['simo322@email.com', 'simo7@email.com', 'simo6@email.com',
-    'simo5@email.com', 'simo555@email.com', 'simo008@email.com', 'simo007@email.com', 'simo333@email.com',
-    'simo005@email.com', 'simo004@email.com', 'simo003@email.com', 'simo2@email.com',
-    "simo001@email.com", "simo323@email.com", "simo321@gmail.com", 'simo322@email.com', 'romithkrishnadfgfdf@gmail.com',
-    "romithkrishnafddd@gmail.com", "kim@gmail.com", "simo23@email.com", 'Deee@gmail.com', 'romithkrishna7@gmail.com',
-    "simo544@email.com", 'simo44@email.com', 'simo5@email.com', 'simo4@email.com', 'simo2@email.com', 'rhr16bz279@ozsaip.com', 'sahido6115@pazuric.com',
-    ''
+  /* await deleteUserTested(['mohamedelamrani2028@gmail.com', 'ouarzazisaid0@gmail.com', 'emarn@email.com',
+    'simo038@email.com', 'simo037@email.com', 'simo035@email.com', 'simo034@email.com', 'simo039@email.com',
+    'simoBuyer@email.com', 'simo22@email.com', 'simo4@email.com', 'simo3@email.com',
+    "simo05@email.com", "simo02@email.com",
+
   ]) */
   //await deleteUserTested()
 

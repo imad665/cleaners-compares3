@@ -234,7 +234,7 @@ export default function WantedItemAndBusiness({ wantedItems, businessesForSale }
                     >
                       <Building2 className="w-3.5 h-3.5 mr-2" /> Sell Your Business →
                     </Button> */}
-                    <ButtonSellAnItem isEmail={true} Icon={Building2} text="Sell Your Business →" buttonClassName="w-full md:w-fit font-bold" />
+                    <ButtonSellAnItem isEmail={true} subCat="sell_business" Icon={Building2} text="Sell Your Business →" buttonClassName="w-full md:w-fit font-bold" />
 
                     <p className="mt-2 text-xs text-muted-foreground">
                       List your laundry business for sale or connect with serious buyers.
