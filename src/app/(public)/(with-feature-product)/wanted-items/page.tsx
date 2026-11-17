@@ -2,7 +2,8 @@
 import { Header } from "@/components/header/header";
 import { FeaturedAndProducts } from "@/components/home_page/featured_product";
 import Footer from "@/components/home_page/footer";
-import WantedItem from "@/components/home_page/serverComponents/wantedItem";
+import { WantedItem } from "@/components/home_page/serverComponents/wantedItem";
+
 import ProductBreadcrumb from "@/components/productInfo/product/ProductBreadcrumb";
 import { getNotifications } from "@/lib/payement/get-notification-for-icon";
 import { getFeaturedProducts, getFooterData, getRecentOrdersCount, getWantedItems } from "@/lib/products/homeProducts";

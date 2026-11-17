@@ -37,16 +37,16 @@ export function MessageSellerDialog({
 }: MessageSellerDialogProps) {
     const { user } = useHomeContext();
     const [message, setMessage] = useState('');
-    const [email, setEmail] = useState('');
-    const [phone, setPhone] = useState('');
+
+    const [sellerInfo, setSellerInfo] = useState<{ name?: string; email?: string; phone?: string; id?: string }>({})
     const [isSubmitting, setIsSubmitting] = useState(false);
     const pathname = usePathname();
 
     useEffect(() => {
         if (user) {
-            getSellerInfoAction(user!.id).then((seller) => {
-                setEmail(user?.email)
-                setPhone(seller?.phoneNumber)
+            getSellerInfoAction(product!.id).then((seller) => {
+                console.log(seller, 'cccccccmvmvmkkfffdddv');
+                setSellerInfo(seller);
             })
         }
 
@@ -87,9 +87,9 @@ export function MessageSellerDialog({
             // Prepare the message data
             const messageData = {
                 productId: product.id,
-                sellerEmail: product.sellerEmail,
-                sellerName: product.sellerName,
-                sellerId: product.sellerId,
+                sellerEmail: sellerInfo?.email,
+                sellerName: sellerInfo?.name,
+                sellerId: sellerInfo?.id,
                 buyerId: user?.id || null,
                 buyerName: user?.name || null,
                 message: message.trim(),
@@ -114,7 +114,7 @@ export function MessageSellerDialog({
             // Send email notification to seller
             const res = await notifySellerOfMessageAction({
                 productName: product.name,
-                sellerName: messageData.sellerName,
+                sellerName: undefined,
                 sellerEmail: messageData.sellerEmail,
                 sellerId: messageData.sellerId,
                 customerMessage: messageData.message,
@@ -141,8 +141,7 @@ export function MessageSellerDialog({
 
             // Reset form and close dialog
             setMessage('');
-            setEmail('');
-            setPhone('');
+            setSellerInfo({})
             onOpenChange(false);
         } catch (error) {
             console.error('Error sending message:', error);
@@ -160,8 +159,7 @@ export function MessageSellerDialog({
     const handleOpenChange = (open: boolean) => {
         if (!open) {
             setMessage('');
-            setEmail('');
-            setPhone('');
+            setSellerInfo({});
             setErrors({});
         }
         onOpenChange(open);
@@ -221,7 +219,7 @@ export function MessageSellerDialog({
                     )}
 
                     {/* Direct Contact Options */}
-                    <div className="relative py-2">
+                    {(sellerInfo.email || sellerInfo.phone) && <div className="relative py-2">
                         <div className="absolute inset-0 flex items-center">
                             <span className="w-full border-t" />
                         </div>
@@ -230,30 +228,31 @@ export function MessageSellerDialog({
                                 Or contact directly
                             </span>
                         </div>
-                    </div>
+                    </div>}
 
                     <div className="grid grid-cols-2 gap-4">
-                        <Button
+                        {sellerInfo?.email && <Button
                             variant="outline"
                             className="w-full flex items-center gap-2"
                             onClick={() => {
-                                if (product.sellerEmail) {
-                                    window.location.href = `mailto:${product.sellerEmail}?subject=Inquiry about ${product.name}`;
+                                if (sellerInfo?.email) {
+                                    window.location.href = `mailto:${sellerInfo?.email}?subject=Inquiry about ${product.name}`;
                                 }
                             }}
                         >
                             <Mail className="w-4 h-4" />
                             Email Seller
-                        </Button>
-                        <Button
+                        </Button>}
+                        {sellerInfo?.phone && <Button
                             variant="outline"
                             className="w-full flex items-center gap-2"
                             onClick={() => {
                                 // Assuming product object or getSellerInfoAction provides seller phone
                                 // We use a fallback if not directly available on product
-                                const sellerPhone = (product as any).sellerPhone;
-                                if (sellerPhone) {
-                                    window.location.href = `tel:${sellerPhone}`;
+                                /* const sellerPhone = (product as any).sellerPhone; */
+
+                                if (sellerInfo?.phone) {
+                                    window.location.href = `tel:${sellerInfo?.phone}`;
                                 } else {
                                     toast({
                                         title: "Phone not available",
@@ -265,7 +264,7 @@ export function MessageSellerDialog({
                         >
                             <Phone className="w-4 h-4" />
                             Call Seller
-                        </Button>
+                        </Button>}
                     </div>
                 </div>
 

@@ -4,7 +4,7 @@ import { ProducImageAndMedia } from "./clientsUi";
 import React, { useActionState, useEffect, useRef, useState } from "react";
 import { addNewProductAction } from "@/actions/addNewProductAction";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import SellerFormDialog, { SellerForm } from "./sellerForm";
 import { useHomeContext } from "@/providers/homePageProvider";
 import { BasicInfo } from "./addItemsComponents/BasicInfo";
@@ -56,11 +56,12 @@ export function AddNewItemForm({
   const [subCategoryId, setSubCategoryId] = useState(initialSubCategoryId || '');
   const [creatingSellerAccount, setCreatingSellerAccount] = useState<'success' | boolean>(false);
   const formRef = useRef<HTMLFormElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  //const containerRef = useRef<HTMLDivElement>(null);
 
   const { user } = useHomeContext();
   const role: "SELLER" | "BUYER" | undefined = user?.role;
   //console.log(showSellerForm, 'sssssssssssssssssssllllllld');
+  //console.log(subCat, 'ckkckdmddmmfkfkfkfkfdkdkfmfmf');
 
   useEffect(() => {
     if (currentStep > 0 || selectedCategory) {
@@ -81,6 +82,10 @@ export function AddNewItemForm({
     if (initialMainCategory) {
       setCurrentStep(1);
     }
+    /* if (subCat) {
+      // sell_business | 
+      handleCategoryPick(subCat === "sell_business" ? "Businesses for Sale" : "Wanted Items");
+    } */
   }, []);
 
   useEffect(() => {
@@ -409,8 +414,8 @@ export function AddNewItemForm({
           setCreatingSellerAccount(true)
         }}
         setOpen={setShowSellerForm}
-        callback="/admin/allProducts"
-        redirect={true}
+        callback="/admin/allProducts?isFirst=true"
+        redirect={false}
         title="Complete Your Seller Profile"
         description="To post an item, you first need to provide your business details."
         onSuccess={() => {
@@ -438,7 +443,7 @@ function Navigation({ handleBack, currentStep, pending, steps, handleNext, selec
   //console.log(submitTypeRef.current, 'ssssssk++++++++===============');
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 lg:left-64 z-[6] bg-white/80 backdrop-blur-md border-t shadow-[0_-4px_10px_rgba(0,0,0,0.05)] py-4">
+    <div className="fixed bottom-0 left-0 right-0 lg:left-64 z-100 bg-white/80 backdrop-blur-md border-t shadow-[0_-4px_10px_rgba(0,0,0,0.05)] py-4">
       <div className="w-full max-w-[900px] mx-auto flex justify-between items-center px-4">
         <Button
           type="button"

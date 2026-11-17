@@ -124,7 +124,6 @@ export async function updateFormSellerAction(id: string, sellerForm: {
   productPath?:string; */
 export async function notifySellerOfMessageAction(info: { productId: string, productName: string, productImage: string, productPath: string, sellerName: string; sellerEmail?: string; sellerId: string, customerMessage: string; customerId?: string; }) {
 
-  console.log(info, 'sssssssssssssnncncnnvmv');
 
   if (!info.sellerName) {
     const d = await prisma.product.findUnique({
@@ -136,7 +135,8 @@ export async function notifySellerOfMessageAction(info: { productId: string, pro
           select: {
             name: true,
             email: true,
-            id: true
+            id: true,
+
           }
         }
       }
@@ -151,7 +151,7 @@ export async function notifySellerOfMessageAction(info: { productId: string, pro
       info.sellerName = 'simo';
     }
   }
-  //console.log(info, 'sssssssssssssssssssssslldldlddldldldl');
+  console.log(info, 'sssssssssssssssssssssslldldlddldldldl');
 
   const inquiry = await prisma.inquiry.create({
     data: {
@@ -161,7 +161,7 @@ export async function notifySellerOfMessageAction(info: { productId: string, pro
       productId: info.productId,
     },
     include: {
-      buyer: { select: { name: true } }
+      buyer: { select: { name: true } },
     }
   })
   info.productPath = `/messages/${inquiry.id}`

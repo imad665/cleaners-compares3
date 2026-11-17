@@ -15,7 +15,7 @@ export function FeaturedAndProducts({ initFeaturedProducts }: { initFeaturedProd
     /* const [isClient, setIsClient] = useState(false) */
     const featuredProducts = initFeaturedProducts;//useHomeProductContext();
 
-    //console.log(featuredProducts,';;;;;;;;;;');
+    //console.log(featuredProducts, ';;;;;;;;;;ccc');
     return (
         <section className="w-full px-4 md:px-8 py-10  ">
             <div className="w-full container mx-auto">
@@ -69,8 +69,8 @@ export function FeaturedEnginners({ services }: { services: any }) {
                 </div>
 
 
-                <MyCarousel 
-                    sliderToShow={6} 
+                <MyCarousel
+                    sliderToShow={6}
                     className="[&_.slick-track]:ml-0"
                     breackpoints={[
                         { breakpoint: 1580, slidesToShow: 6 },
@@ -78,7 +78,7 @@ export function FeaturedEnginners({ services }: { services: any }) {
                         { breakpoint: 1100, slidesToShow: 4 },
                         { breakpoint: 1020, slidesToShow: 3 },
                         { breakpoint: 770, slidesToShow: 1 },
-                    ]} 
+                    ]}
                 >
                     {services.map((service, i) => (
                         <div key={i}  >

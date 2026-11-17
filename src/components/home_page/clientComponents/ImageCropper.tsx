@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react'
-import ReactCrop, { 
-  Crop, 
+import ReactCrop, {
+  Crop,
   PixelCrop,
 } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
@@ -77,11 +77,11 @@ const ImageCropper: React.FC<ImageCropperProps> = ({
 
   function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
     setCrop({
-        unit: '%',
-        width: 90,
-        height: 90,
-        x: 5,
-        y: 5
+      unit: '%',
+      width: 90,
+      height: 90,
+      x: 5,
+      y: 5
     })
   }
 
@@ -96,7 +96,7 @@ const ImageCropper: React.FC<ImageCropperProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent className="sm:max-w-[800px] max-h-[90vh] flex flex-col p-0 overflow-hidden bg-white shadow-2xl">
+      <DialogContent className="sm:max-w-[800px] max-h-[90vh] z-100000 flex flex-col p-0 overflow-hidden bg-white shadow-2xl">
         <DialogHeader className="p-4 border-b bg-gray-50/50 flex-shrink-0">
           <DialogTitle className="flex items-center gap-2 text-lg font-bold">
             <Maximize2 className="h-5 w-5 text-primary" />
@@ -122,7 +122,7 @@ const ImageCropper: React.FC<ImageCropperProps> = ({
               />
             </ReactCrop>
           </div>
-          
+
           <div className="absolute top-4 left-4 z-10 text-white/70 text-[10px] font-medium bg-black/60 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/10 shadow-xl pointer-events-none whitespace-nowrap">
             Drag handles to resize selection
           </div>

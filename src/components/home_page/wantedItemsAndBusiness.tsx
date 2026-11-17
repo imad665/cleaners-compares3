@@ -149,9 +149,16 @@ export default function WantedItemAndBusiness({ wantedItems, businessesForSale }
             >
               <Search className="w-3.5 h-3.5 mr-2" /> POST WANTED ITEM
             </Button> */}
-            <ButtonSellAnItem isEmail={true} text="POST WANTED ITEM" Icon={Search} variant="outline" buttonClassName="w-full md:w-fit font-bold bg-none text-black " />
+            <ButtonSellAnItem
+              subCat="wanted_item"
+              isEmail={true}
+              text="POST WANTED ITEM"
+              Icon={Search} variant="outline"
+              buttonClassName="w-full md:w-fit font-bold bg-none text-black "
+              classNameLoading="bg-white/90 text-black"
+            />
 
-            <ButtonSellAnItem isEmail={true} text="SELL A BUSINESS" Icon={Building2} buttonClassName="w-full md:w-fit font-bold bg-black" />
+            <ButtonSellAnItem subCat="sell_business" isEmail={true} text="SELL A BUSINESS" Icon={Building2} buttonClassName="w-full md:w-fit font-bold bg-black" />
             {/* <Button
               onClick={() => handleClickBigButton('myBusinessesForSale')}
               disabled={buttonLoading}

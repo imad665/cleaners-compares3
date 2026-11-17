@@ -17,7 +17,9 @@ export function ButtonSellAnItem({
     variant,
     isEmail = false,
     text = "SELL",
-    Icon = Plus
+    Icon = Plus,
+    subCat,
+    classNameLoading,
 }: {
     className?: string,
     buttonClassName?: string
@@ -26,7 +28,9 @@ export function ButtonSellAnItem({
     variant?: "link" | "default" | "destructive" | "outline" | "secondary" | "ghost";
     isEmail?: boolean;
     text?: string;
-    Icon?: any
+    Icon?: any;
+    subCat?: string;
+    classNameLoading?: string;
 }) {
     const [buttonLoading, setButtonLoading] = useState(false);
     const { user } = useHomeContext();
@@ -38,7 +42,7 @@ export function ButtonSellAnItem({
 
     function handleClickBigButton() {
         if (user) {
-            router.push("/admin/addNewProduct");
+            router.push(`/admin/addNewProduct${subCat ? `?subCat=${subCat}` : ''}`);
             setButtonLoading(true);
             return;
         }
@@ -49,7 +53,7 @@ export function ButtonSellAnItem({
         if (user) {
             if (user.role.toLocaleLowerCase() === 'seller' || user.role.toLocaleLowerCase() === 'admin') {
                 setButtonLoading(true);
-                router.push(path ?? '/admin/addNewProduct');
+                router.push(path ?? `/admin/addNewProduct${subCat ? `?subCat=${subCat}` : ''}`);
             } else {
                 setOpenSellerDialog(true);
             }
@@ -90,9 +94,9 @@ export function ButtonSellAnItem({
                     <div className="flex items-center gap-2 relative z-10">
                         {buttonLoading ? (
                             <>
-                                <Loader2 className="w-4 h-4 animate-spin text-white/90" />
-                                <span className="uppercase tracking-widest text-sm font-extrabold px-1 text-white/90">
-                                    SELLING...
+                                <Loader2 className={cn("w-4 h-4 animate-spin text-white/90", classNameLoading)} />
+                                <span className={cn("uppercase tracking-widest text-sm font-extrabold px-1 text-white/90 ", classNameLoading)}>
+                                    {subCat !== "wanted_item" ? "SELLING..." : "LOADING..."}
                                 </span>
                             </>
                         ) : !body ? (

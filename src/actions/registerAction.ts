@@ -47,14 +47,26 @@ export async function registerAction(prev: any, formData: FormData) {
     }
 }
 
-export async function getSellerInfoAction(userId: string) {
-    return await prisma.sellerProfile.findUnique({
+export async function getSellerInfoAction(productId: string) {
+    const seller = await prisma.user.findFirst({
         where: {
-            userId
+            products: {
+                some: {
+                    id: productId
+                }
+            }
         },
         select: {
-            phoneNumber: true,
-
+            id: true,
+            email: true,
+            name: true,
+            sellerProfile: {
+                select: {
+                    phoneNumber: true,
+                }
+            }
         }
     })
+
+    return { phone: seller?.sellerProfile?.phoneNumber, email: seller?.email, name: seller?.name }
 }
