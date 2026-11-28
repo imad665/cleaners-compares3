@@ -11,15 +11,20 @@ import { after } from "next/server";
 import MobileSidebarSheet from "../_components/MobileSidebarSheet";
 
 export default async function InquiryPage({
-    params,
+    params//, searchParams
 }: {
     params: Promise<{ inquiryId: string }>;
+    //searchParams: Promise<{ isCustomerId?: string }>
 }) {
     const session = await getServerSession(authOptions);
     if (!session?.user) return null;
     const { inquiryId } = await params;
+    //const { isCustomerId } = await searchParams;
     const userId = session.user.id;
     const role = session.user.role;
+
+    //console.log(isCustomerId, 'cmcmmcmccmcmcmcmc');
+
 
     const inquiry = await prisma.inquiry.findUnique({
         where: { id: inquiryId },

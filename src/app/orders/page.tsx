@@ -15,23 +15,23 @@ function App() {
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [orders, setOrders] = useState<any[]>([]);
   const [allConversations, setAllConversations] = useState<any[]>([]);
-  const [loading,setLoading] = useState(true);
-  const {user} = useHomeContext()
-  if(!user){
+  const [loading, setLoading] = useState(true);
+  const { user } = useHomeContext()
+  if (!user) {
     window.location.replace("/")
   }
-  useEffect(()=>{
-    const fetchPurshase = async ()=>{
+  useEffect(() => {
+    const fetchPurshase = async () => {
       setLoading(true)
       const res = await fetch('/api/orders/buyer');
-      if(!res.ok){
+      if (!res.ok) {
         toast.error('somthing went wrong')
       }
 
-      const {data} = await res.json();
+      const { data } = await res.json();
       setOrders(data || []);
-     //console.log(data,';;-----------------+++++++++')
-      
+      //console.log(data,';;-----------------+++++++++')
+
       // Flatten all conversations from all sellers into a single array
       const conversations = (data || []).flatMap((group: any) =>
         (group.conversations || []).map((conv: any) => ({
@@ -42,11 +42,11 @@ function App() {
       );
       setAllConversations(conversations);
       //console.log(conversations,'MMMMMMMMMM???????????????');
-      
+
       setLoading(false);
     }
     fetchPurshase()
-  },[])
+  }, [])
 
   // Find conversation by sellerId or orderId
   const findConversationBySeller = (sellerId: string) => {
@@ -91,15 +91,15 @@ function App() {
     }
     switchTab('inbox');
   };
-    
+
   return (
     <div className="min-h-screen bg-gray-100">
-       <Header  />
-      
+      <Header />
+
       <main className="max-w-8xl mx-auto sm:px-6 lg:px-8">
         <div className="bg-white shadow-sm rounded-lg overflow-hidden my-2">
           <TabNavigation activeTab={activeTab} onTabChange={switchTab} />
-          
+
           <div className="min-h-[500px]">
             {activeTab === 'orders' ? (
               <OrdersList
@@ -122,5 +122,5 @@ function App() {
     </div>
   );
 }
- 
+
 export default App;

@@ -112,6 +112,9 @@ export async function getCategoriesHome() {
     // Flatten the array to ensure it's a single level array (no nested arrays)
     return c;
 }
+
+
+
 export async function getGeneralInquiries(user: any) {
     const role = user?.role;
     let sellerInquiries: any = [];

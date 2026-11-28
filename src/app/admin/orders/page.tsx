@@ -8,11 +8,13 @@ import { Badge } from '@/components/ui/badge';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Loader2, Package, Clock, CheckCircle, AlertCircle, MessageCircle, TrendingUp, DollarSign, ShoppingCart, XCircle, Truck } from 'lucide-react';
+import { Loader2, Package, Clock, CheckCircle, AlertCircle, MessageCircle, TrendingUp, DollarSign, ShoppingCart, XCircle, Truck, ShieldCheck, ExternalLink } from 'lucide-react';
 import { cancelOrderItem, shipOrderItem } from '@/actions/orderAction';
 import DashboardCard from '@/components/adminDashboard/shared/Card';
 import { captureSellerPayment } from '@/actions/checkoutAction';
 import Link from 'next/link';
+import { upsertOrderInquiryAction } from '@/actions/send-message-seller-action';
+import { useHomeContext } from '@/providers/homePageProvider';
 
 type OrderItem = {
   id: string;
@@ -23,7 +25,19 @@ type OrderItem = {
     id: string;
     title: string;
     imagesUrl: string[];
+    seller?: {
+      id: string;
+      name: string,
+      email: string,
+      image: string,
+      sellerProfile: {
+        phoneNumber: string,
+        city: string,
+        country: string,
+      }
+    }
   };
+  sellerId: string;
   order: {
     id: string;
     createdAt: Date;
@@ -34,8 +48,278 @@ type OrderItem = {
     commisionRate: number;
     shippingAddress: string;
     shippingCity: string;
+    shippingCountry: string;
+    shippingPhone: string;
+    shippingPostalCode: string;
   };
 };
+
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+
+
+import {
+  UserRound,
+  Mail,
+  Phone,
+  MapPin,
+  PhoneCall,
+  Store,
+} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { log } from 'util';
+import { CustomerDetailsDialog } from './customer-details-dialog';
+
+interface Seller {
+  id: string;
+  name: string;
+  email: string;
+  image: string;
+  sellerProfile: {
+    phoneNumber: string;
+    city: string;
+    country: string;
+  };
+}
+
+interface SellerInfoDialogProps {
+  seller?: Seller;
+}
+
+export function SellerInfoDialog({ seller }: SellerInfoDialogProps) {
+  if (!seller) return null;
+  const [loadingConnect, setLoadingConnect] = useState(false);
+  //console.log(seller, 'smmmsmmmmckckdkcmdkcmv');
+  async function handleConnect() {
+    if (!seller?.email || loadingConnect) return;
+
+    setLoadingConnect(true);
+
+    try {
+      // Store admin session information before impersonation
+      localStorage.setItem("adminEmail", "admin@cleancompare.com");
+      localStorage.setItem("isImpersonating", "true");
+      localStorage.setItem('impersonatedSellerId', seller.email); // Using email as identifier
+      localStorage.setItem('impersonatedSellerName', seller.name);
+      localStorage.setItem('backPath', "/admin/orders")
+
+      const res = await fetch("/api/admin/impersonate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: seller.email,
+        }),
+      });
+
+      if (!res.ok) {
+        const error = await res.json().catch(() => ({}));
+        throw new Error(error.error || "Failed to connect to seller account.");
+      }
+
+      // Redirect to the seller dashboard
+      window.location.href = "/admin/orders";
+    } catch (error) {
+      // Clean up impersonation data if the request fails
+      localStorage.removeItem("isImpersonating");
+      localStorage.removeItem("impersonatedSellerId");
+      localStorage.removeItem("adminEmail");
+      localStorage.removeItem("impersonatedSellerName");
+      localStorage.removeItem("localStorage");
+      console.error("Seller impersonation error:", error);
+
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
+
+      setLoadingConnect(false);
+    }
+  }
+
+  const phoneNumber = seller.sellerProfile?.phoneNumber;
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm">
+          <Store className="h-4 w-4 mr-2" />
+          Show Seller Info
+        </Button>
+      </DialogTrigger>
+
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <UserRound className="h-5 w-5" />
+            Seller Information
+          </DialogTitle>
+          <DialogDescription>
+            View seller details and contact them directly.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-5">
+          {/* Seller Profile */}
+          <div className="flex flex-col items-center text-center rounded-xl border bg-muted/30 p-5">
+            <Avatar className="h-20 w-20 mb-3">
+              <AvatarImage
+                src={seller.image || undefined}
+                alt={seller.name || "Seller"}
+                onError={(e) => {
+                  e.currentTarget.src = "";
+                }}
+              />
+
+              <AvatarFallback className="bg-primary/10 text-primary text-xl font-semibold">
+                {seller.name?.trim()?.charAt(0)?.toUpperCase() || "S"}
+              </AvatarFallback>
+            </Avatar>
+
+            <h3 className="text-lg font-semibold">{seller.name}</h3>
+
+            <Badge variant="secondary" className="mt-2">
+              Seller
+            </Badge>
+          </div>
+
+          {/* Seller Details */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center">
+                <Mail className="h-4 w-4 text-muted-foreground" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground">Email Address</p>
+                <p className="text-sm font-medium break-all">
+                  {seller.email || "Not provided"}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center">
+                <Phone className="h-4 w-4 text-muted-foreground" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground">Phone Number</p>
+                <p className="text-sm font-medium">
+                  {phoneNumber || "Not provided"}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center">
+                <MapPin className="h-4 w-4 text-muted-foreground" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground">Location</p>
+                <p className="text-sm font-medium">
+                  {[seller.sellerProfile?.city, seller.sellerProfile?.country]
+                    .filter(Boolean)
+                    .join(", ") || "Not provided"}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-blue-200 bg-blue-50/50 p-3 dark:border-blue-900/50 dark:bg-blue-950/20">
+            <div className="flex items-start gap-2 mb-3">
+              <ShieldCheck className="h-4 w-4 mt-0.5 text-blue-600 dark:text-blue-400" />
+
+              <div>
+                <p className="text-sm font-semibold text-blue-900 dark:text-blue-300">
+                  Administrator Access
+                </p>
+                <p className="text-xs text-blue-700 dark:text-blue-400">
+                  Access this seller's account to troubleshoot issues or provide support.
+                </p>
+              </div>
+            </div>
+
+            <Button
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+              onClick={handleConnect}
+              disabled={loadingConnect}
+            >
+              {loadingConnect ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Connecting to Seller...
+                </>
+              ) : (
+                <>
+                  <ExternalLink className="h-4 w-4 mr-2" />
+                  Connect to Seller Account
+                </>
+              )}
+            </Button>
+          </div>
+          {/* Contact Actions */}
+          <div className="grid grid-cols-3 gap-2 pt-2">
+            {/* Call */}
+            {phoneNumber && <Button
+              className="w-full cursor-pointer"
+              size="sm"
+              disabled={!phoneNumber}
+              asChild
+            >
+              <a href={phoneNumber ? `tel:${phoneNumber}` : undefined}>
+                <PhoneCall className="h-4 w-4 mr-1" />
+                Call
+              </a>
+            </Button>}
+
+            {/* SMS */}
+            {phoneNumber && <Button
+              variant="outline"
+              className="w-full cursor-pointer"
+              size="sm"
+              disabled={!phoneNumber}
+              asChild
+            >
+              <a href={phoneNumber ? `sms:${phoneNumber}` : undefined}>
+                <MessageCircle className="h-4 w-4 mr-1" />
+                Message
+              </a>
+            </Button>}
+
+            {/* Email */}
+            <Button
+              variant="outline"
+              className="w-full cursor-pointer"
+              size="sm"
+              disabled={!seller.email}
+              asChild
+            >
+              <a
+                href={
+                  seller.email
+                    ? `mailto:${seller.email}?subject=${encodeURIComponent("Order Inquiry")}`
+                    : undefined
+                }
+              >
+                <Mail className="h-4 w-4 mr-1" />
+                Email
+              </a>
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 
 export default function SellerOrdersPage() {
   const router = useRouter();
@@ -43,16 +327,21 @@ export default function SellerOrdersPage() {
   const [groupedOrders, setGroupedOrders] = useState<Record<string, OrderItem[]>>({});
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState<string | null>(null);
-
+  const [sellerId, setSellerId] = useState<string>("")
+  const [loadingButton, setLoadingButton] = useState(false);
+  const { user: userBrowser } = useHomeContext()
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const response = await fetch('/api/seller/orders');
+        const response = await fetch(userBrowser.role === 'ADMIN' ? "/api/admin/allOrders" : '/api/seller/orders');
         const data = await response.json();
-        setOrders(data);
+        setOrders(data.orders);
+        setSellerId(data.sellerId);
+
+        console.log(data, 'slclclclcmmmvvvf')
 
         // Group orders by order.id
-        const grouped = data.reduce((acc: Record<string, OrderItem[]>, orderItem: OrderItem) => {
+        const grouped = data.orders.reduce((acc: Record<string, OrderItem[]>, orderItem: OrderItem) => {
           const orderId = orderItem.order.id;
           if (!acc[orderId]) {
             acc[orderId] = [];
@@ -156,7 +445,7 @@ export default function SellerOrdersPage() {
         toast.error(result.error || 'Failed to ship order');
       }
     } catch (error) {
-      console.log(error, 'ooooooooooooooooo')
+      //console.log(error, 'ooooooooooooooooo')
       toast.error('An error occurred while shipping the order');
     } finally {
       setProcessing(null);
@@ -172,7 +461,7 @@ export default function SellerOrdersPage() {
       case 'SHIPPED':
         return <Badge variant="outline">Shipped</Badge>;
       case 'DELIVERED':
-        return <Badge className="bg-green-500">{'Dispatched' }</Badge>;
+        return <Badge className="bg-green-500">{'Dispatched'}</Badge>;
       case 'CANCELLED':
         return <Badge variant="destructive">Cancelled</Badge>;
       default:
@@ -222,11 +511,18 @@ export default function SellerOrdersPage() {
   const handleMessagesClick = () => {
     router.push('/admin/myMessages/seller');
   };
-  const handleContactCustomerClick = (orderId: string, customerId: string) => {
+  const handleContactCustomerClick = async (productsIds: string[], customerId: string) => {
 
-    router.push(`/admin/myMessages/seller?orderId=${orderId}&customerId=${customerId}`);
+    //console.log(productsIds, customerId, sellerId, 'skckccmcmmdkckcmcmv');
+    const inquieryId = await upsertOrderInquiryAction(sellerId, customerId, productsIds);
+    setLoadingButton(true);
+    router.push(`/messages/${inquieryId}`)
+    //console.log(inquieryId, 'skckccmcmmdkckcmcmv');
+
+    //router.push(`/admin/myMessages/seller?orderId=${orderId}&customerId=${customerId}`);
 
   }
+  const isAdmin = userBrowser?.role === 'ADMIN';
   return (
     <div className="container mx-auto py-8 space-y-6">
       {/* ... keep all your existing header and dashboard card code ... */}
@@ -240,13 +536,13 @@ export default function SellerOrdersPage() {
               <Badge variant="outline" className="text-sm">
                 {uniqueOrdersCount} Orders {/* ({totalOrderItems} Items) */}
               </Badge>
-              <Button
+              {/* <Button
                 onClick={handleMessagesClick}
                 className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700"
               >
                 <MessageCircle size={20} />
                 Messages
-              </Button>
+              </Button> */}
             </div>
 
           </div>
@@ -261,7 +557,7 @@ export default function SellerOrdersPage() {
                 <TableHead>Date</TableHead>
                 <TableHead>Total</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Shipping</TableHead>
+                {/* <TableHead>Shipping</TableHead> */}
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -283,7 +579,9 @@ export default function SellerOrdersPage() {
                   const canShip = orderItems.some(item =>
                     item.status === 'PENDING' || item.status === 'PROCESSING'
                   );
-                  const isCancel = orderItems.some(item => item.status === 'CANCELLED') || firstItem.status==='DELIVERED'
+                  const isCancel = orderItems.some(item => item.status === 'CANCELLED') || firstItem.status === 'DELIVERED'
+                  const isCustomerPayed = orderItems?.[0].order.status === "PAID";
+                  //console.log(orderItems, 'dkdkdkdkmcmcm');
 
                   return (
                     <TableRow key={orderId}>
@@ -301,8 +599,10 @@ export default function SellerOrdersPage() {
                                   className="w-10 h-10 object-cover rounded"
                                 />
                               )}
-                              <div>
-                                <p>{item.product.title}</p>
+                              <div  >
+                                <p className="truncate min-w-0 max-w-60" title={item.product.title}>
+                                  {item.product.title}
+                                </p>
                                 <p className="text-sm text-gray-500">
                                   {item.quantity} × £{(item.unitPrice / item.quantity).toFixed(2)}
                                 </p>
@@ -315,6 +615,7 @@ export default function SellerOrdersPage() {
                         <div>
                           <p>{firstItem.order.user.name}</p>
                           <p className="text-sm text-gray-500">{firstItem.order.user.email}</p>
+                          <CustomerDetailsDialog order={firstItem.order} />
                         </div>
                       </TableCell>
                       <TableCell>
@@ -344,35 +645,78 @@ export default function SellerOrdersPage() {
                           </div>
                         )}
                       </TableCell>
-                      <TableCell className='max-w-[40px] text-ellipsis overflow-hidden'>
+                      {/* <TableCell className='max-w-[40px] text-ellipsis overflow-hidden'>
                         <p>{firstItem.order.shippingCity}</p>
                         <p className="text-sm text-gray-500    ">
                           {firstItem.order.shippingAddress}...
                         </p>
-                      </TableCell>
+                      </TableCell> */}
                       <TableCell>
                         <div className="flex gap-2">
-                          {!isCancel && canShip  && (
-                            <Button
-                              size="sm"
-                              onClick={() => handleShipOrder(orderId, orderItems)}
-                              disabled={processing === orderId}
-                              className="bg-green-600 hover:bg-green-700 text-white"
-                            >
-                              {processing === orderId ? (
-                                <>
-                                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                                  Shipping...
-                                </>
-                              ) : (
-                                <>
-                                  <Truck className="h-4 w-4 mr-2" />
-                                  Dispatch Order 
-                                </>
-                              )}
-                            </Button>
+                          {isAdmin && <SellerInfoDialog seller={firstItem.product.seller} />}
+                          {!isCancel && canShip && (
+                            <>
+                              {isCustomerPayed ?
+                                <div className='flex items-center gap-3'>
+                                  {!isAdmin && <Button
+                                    size="sm"
+                                    onClick={() => handleShipOrder(orderId, orderItems)}
+                                    disabled={processing === orderId}
+                                    className="bg-green-600 hover:bg-green-700 text-white"
+                                  >
+                                    {processing === orderId ? (
+                                      <>
+                                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                        Shipping...
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Truck className="h-4 w-4 mr-2" />
+                                        Dispatch Order
+                                      </>
+                                    )}
+
+                                  </Button>}
+                                  {!isAdmin && <Button
+                                    onClick={() =>
+                                      handleContactCustomerClick(
+                                        orderItems.map(o => o.productId),
+                                        firstItem.order.user.id
+                                      )
+                                    }
+                                    disabled={loadingButton}
+                                  >
+                                    {loadingButton ? (
+                                      <>
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        Redirecting...
+                                      </>
+                                    ) : (
+                                      "Contact Customer"
+                                    )}
+                                  </Button>}
+                                </div>
+                                :
+                                <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 dark:border-amber-900/50 dark:bg-amber-950/30">
+                                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                                      Payment not completed
+                                    </p>
+                                    <p className="text-xs text-amber-700 dark:text-amber-400">
+                                      Waiting for customer payment. <br />
+                                      This order cannot be dispatched yet.
+                                      <br />
+                                      {/* <Button onClick={() => handleContactCustomerClick(orderId, firstItem.order.user.id)}>Contact Customer</Button> */}
+                                    </p>
+                                  </div>
+                                </div>
+                              }
+                            </>
+
                           )}
-                          <Button onClick={()=>handleContactCustomerClick(orderId,firstItem.order.user.id)}>Contact Customer</Button>
+
 
                           {/*  {canCancel && !isCancel && (
                             <Button
@@ -394,9 +738,31 @@ export default function SellerOrdersPage() {
                           )} */}
 
                           {!canShip && !canCancel && (
-                            <Button variant="outline" size="sm" disabled>
-                              {firstItem.status.toLowerCase()==='delivered'?"Dispatched":firstItem.status.toLowerCase()}
-                            </Button>
+                            <div className='flex items-center gap-2'>
+                              <Button variant="outline" size="sm" disabled>
+                                {firstItem.status.toLowerCase() === 'delivered' ? "Dispatched" : firstItem.status.toLowerCase()}
+                              </Button>
+                              {!isAdmin && <Button
+                                onClick={() =>
+                                  handleContactCustomerClick(
+                                    orderItems.map(o => o.productId),
+                                    firstItem.order.user.id
+                                  )
+                                }
+                                disabled={loadingButton}
+                              >
+                                {loadingButton ? (
+                                  <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Redirecting...
+                                  </>
+                                ) : (
+                                  "Contact Customer"
+                                )}
+                              </Button>}
+
+                            </div>
+
                           )}
                         </div>
                       </TableCell>

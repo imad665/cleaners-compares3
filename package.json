@@ -41,6 +41,7 @@
     "cleaners-compare": "link:",
     "cloudinary": "^2.6.0",
     "clsx": "^2.1.1",
+    "cn": "^0.5.2",
     "crypto-js": "^4.2.0",
     "date-fns": "^4.1.0",
     "framer-motion": "^12.7.3",

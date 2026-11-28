@@ -87,8 +87,8 @@ export async function holdCustomerCheckout(
     }
   })
   const stripCommisionv = await prisma.adminSetting.findFirst({
-    where:{
-      key:'stripComission'
+    where: {
+      key: 'stripComission'
     }
   })
   const commissionRate = parseFloat(rate?.value || '4')
@@ -106,7 +106,7 @@ export async function holdCustomerCheckout(
       shippingPostalCode: shippingInfo.postalCode,
       shippingPhone: shippingInfo.phone,
       commisionRate: commissionRate,
-      stripCommission:stripCommision,
+      stripCommission: stripCommision,
       orderPayments: {
         create: sellerPayments.map(payment => ({
           sellerId: payment.sellerId,

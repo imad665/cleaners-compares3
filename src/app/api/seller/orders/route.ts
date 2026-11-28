@@ -124,10 +124,11 @@ export async function GET(request: Request) {
         ordersData: orders,
         totalProductFeaturedRevenu,
         totalServiceFeaturedRevenu,
-        totalRevenueFromSellerPurchase
+        totalRevenueFromSellerPurchase,
+
       })
     }
-    return NextResponse.json(orders);
+    return NextResponse.json({ orders, sellerId: session.user.id });
   } catch (error) {
     return NextResponse.json(
       { error: 'Failed to fetch orders' },

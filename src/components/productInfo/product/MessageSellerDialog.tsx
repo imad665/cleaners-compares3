@@ -45,7 +45,7 @@ export function MessageSellerDialog({
     useEffect(() => {
         if (user) {
             getSellerInfoAction(product!.id).then((seller) => {
-                console.log(seller, 'cccccccmvmvmkkfffdddv');
+                //console.log(seller, 'cccccccmvmvmkkfffdddv');
                 setSellerInfo(seller);
             })
         }

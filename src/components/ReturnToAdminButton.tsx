@@ -16,11 +16,12 @@ export function ReturnToAdminButton() {
   useEffect(() => {
     // Check localStorage for impersonation flag and stored admin credentials
     const impersonating = localStorage.getItem('isImpersonating');
+
     const storedEmail = localStorage.getItem('adminEmail');
     const storedPassword = '123456789'; // Hardcoded password - consider security implications
-    
+
     setIsImpersonating(impersonating === 'true');
-    
+
     if (storedEmail) {
       setAdminCredentials({
         email: storedEmail,
@@ -38,18 +39,20 @@ export function ReturnToAdminButton() {
     setIsLoading(true);
 
     try {
+      const backPath = localStorage.getItem("backPath");
       // Clear impersonation data FIRST
       localStorage.removeItem('isImpersonating');
       localStorage.removeItem('impersonatedSellerId');
       localStorage.removeItem('adminEmail');
       localStorage.removeItem('impersonatedSellerName');
+      localStorage.removeItem("backPath");
 
       // Sign in with the original admin credentials and redirect to /admin
       const result = await signIn('credentials', {
         email: adminCredentials.email,
         password: "123456789",/* adminCredentials.password, */
         redirect: true,
-        callbackUrl: '/admin/userManagement' // This will redirect to /admin after successful signin
+        callbackUrl: backPath || '/admin/userManagement' // This will redirect to /admin after successful signin
       });
 
       if (result?.error) {
@@ -61,7 +64,7 @@ export function ReturnToAdminButton() {
 
       // The redirect: true will handle the navigation to /admin
       // No need for additional redirects here
-      
+
     } catch (error) {
       console.error('Error returning to admin:', error);
       // Fallback: redirect to login page
@@ -76,7 +79,7 @@ export function ReturnToAdminButton() {
     return null;
   }
 
-  return ( 
+  return (
     <Button
       onClick={handleReturnToAdmin}
       disabled={isLoading}

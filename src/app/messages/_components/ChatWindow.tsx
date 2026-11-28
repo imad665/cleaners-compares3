@@ -92,12 +92,12 @@ export default function ChatWindow({
                     return (
                         <div key={msg.id} className="space-y-4">
                             {/* Buyer message */}
-                            {msg.message && (
+                            {msg.message && msg.message != '...' && (
                                 <div className={`flex items-end gap-2 ${isBuyerMe ? "flex-row-reverse" : "flex-row"}`}>
                                     <div className="w-8 h-8 rounded-full bg-muted flex-shrink-0 overflow-hidden border">
-                                        <img 
-                                            src={msg.buyer?.image || "/user.png"} 
-                                            alt="Buyer" 
+                                        <img
+                                            src={msg.buyer?.image || "/user.png"}
+                                            alt="Buyer"
                                             className="w-full h-full object-cover"
                                             onError={(e) => {
                                                 (e.target as HTMLImageElement).src = "/user.png";
@@ -105,11 +105,10 @@ export default function ChatWindow({
                                         />
                                     </div>
                                     <div className={`flex flex-col ${isBuyerMe ? "items-end" : "items-start"}`}>
-                                        <div className={`max-w-md p-3 rounded-2xl text-sm ${
-                                            isBuyerMe 
-                                                ? "bg-primary text-primary-foreground rounded-br-none" 
+                                        <div className={`max-w-md p-3 rounded-2xl text-sm ${isBuyerMe
+                                                ? "bg-primary text-primary-foreground rounded-br-none"
                                                 : "bg-muted rounded-bl-none"
-                                        }`}>
+                                            }`}>
                                             {msg.message}
                                         </div>
                                         <span className="text-[10px] text-muted-foreground mt-1 px-1">
@@ -123,9 +122,9 @@ export default function ChatWindow({
                             {msg.response && (
                                 <div className={`flex items-end gap-2 ${isSellerMe ? "flex-row-reverse" : "flex-row"}`}>
                                     <div className="w-8 h-8 rounded-full bg-muted flex-shrink-0 overflow-hidden border">
-                                        <img 
-                                            src={msg.seller?.image || "/user.png"} 
-                                            alt="Seller" 
+                                        <img
+                                            src={msg.seller?.image || "/user.png"}
+                                            alt="Seller"
                                             className="w-full h-full object-cover"
                                             onError={(e) => {
                                                 (e.target as HTMLImageElement).src = "/user.png";
@@ -133,11 +132,10 @@ export default function ChatWindow({
                                         />
                                     </div>
                                     <div className={`flex flex-col ${isSellerMe ? "items-end" : "items-start"}`}>
-                                        <div className={`max-w-md p-3 rounded-2xl text-sm ${
-                                            isSellerMe 
-                                                ? "bg-primary text-primary-foreground rounded-br-none" 
+                                        <div className={`max-w-md p-3 rounded-2xl text-sm ${isSellerMe
+                                                ? "bg-primary text-primary-foreground rounded-br-none"
                                                 : "bg-muted rounded-bl-none"
-                                        }`}>
+                                            }`}>
                                             {msg.response}
                                         </div>
                                         <span className="text-[10px] text-muted-foreground mt-1 px-1">

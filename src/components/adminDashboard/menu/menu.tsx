@@ -45,6 +45,7 @@ function getUserMenu(user: any, cart: any[]) {
             { Icon: LayoutDashboard, title: 'Dashboard', href: '/admin' },
             { Icon: FileText, title: 'Blog Management', href: '/admin/blog' },
             { Icon: Currency, title: 'Payouts to Sellers', href: '/admin/payouts' },
+            { Icon: ListOrdered, title: 'All Orders', href: '/admin/orders' },
             { Icon: FoldersIcon, title: 'Manage Categories', href: '/admin/manageCategories' },
             { Icon: Kanban, title: 'Manage Subcategories', href: '/admin/manageSubcategories' },
             { Icon: Video, title: 'Videos', href: '/admin/myVideos' },

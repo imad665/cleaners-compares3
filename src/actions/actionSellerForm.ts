@@ -151,7 +151,7 @@ export async function notifySellerOfMessageAction(info: { productId: string, pro
       info.sellerName = 'simo';
     }
   }
-  console.log(info, 'sssssssssssssssssssssslldldlddldldldl');
+  //console.log(info, 'sssssssssssssssssssssslldldlddldldldl');
 
   const inquiry = await prisma.inquiry.create({
     data: {

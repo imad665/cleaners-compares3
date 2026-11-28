@@ -3,7 +3,7 @@
 
 import { sendSellerBroadcastMessage } from '@/lib/payement/sendSellerBroadcast'
 import { prisma } from '@/lib/prisma'
- 
+
 import { revalidatePath } from 'next/cache'
 
 export async function sendMessageSellerAction(formData: {
@@ -45,7 +45,7 @@ export async function sendMessageSellerAction(formData: {
     }
 
     const results = []
-    
+
     for (const seller of sellers) {
       try {
         // Extract first name from full name
@@ -108,4 +108,42 @@ export async function sendMessageSellerAction(formData: {
       error: error instanceof Error ? error.message : 'Failed to send seller broadcast'
     }
   }
+}
+
+
+
+export async function upsertOrderInquiryAction(sellerId: string, customerId: string, productIds: string[]) {
+
+  const existingInquery = await prisma.inquiry.findFirst({
+    where: {
+      productId: { in: productIds },
+      sellerId,
+      buyerId: customerId
+    },
+    select: {
+      id: true
+    }
+  })
+
+  console.log(existingInquery, 'smccmcmcmcmdkmcmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm');
+
+
+  if (existingInquery) {
+    return existingInquery.id
+  };
+
+  const inquiry = await prisma.inquiry.create({
+    data: {
+      message: "...",
+      buyerId: customerId!,
+      sellerId: sellerId!,
+      productId: productIds[0],
+    },
+    select: {
+      id: true
+    }
+  })
+  console.log(existingInquery, 'smccmcmcmcmdkmcmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm');
+  return inquiry.id;
+
 }
