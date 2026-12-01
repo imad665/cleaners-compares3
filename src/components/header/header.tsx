@@ -440,6 +440,15 @@ export function NavMobile({ user, cart, setOpenDialog, recentOrderCount, notific
             {user &&
                 <NotificationDropdown notificationData={notificationData} />
             }
+            {/* Cart */}
+            <Link href="/shopCart" className="relative">
+                <ShoppingCart className="w-6 h-6 hover:text-blue-600" />
+                {cartCount > 0 && (
+                    <span className="absolute -top-2 -right-2 bg-blue-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                        {cartCount}
+                    </span>
+                )}
+            </Link>
 
             {/* Mobile Menu */}
             <Sheet open={open} onOpenChange={setOpen}>
